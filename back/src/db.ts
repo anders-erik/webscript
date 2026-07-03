@@ -8,7 +8,7 @@ import path from 'node:path';
 import type { ScriptSetting } from '../types/scriptSetting';
 import { count } from 'node:console';
 
-const db_path = '/ae/prod/scraep/scraep.sqlite';
+const db_path = '/aeusb/prod/scraep/scraep.sqlite';
 // let DB: any;
 let DB: Database.Database;
 // const db = new Database(db_path, {});

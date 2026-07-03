@@ -5,9 +5,9 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
-    "test": "tsc && cd dist/tests && node --test",
+    "test": "tsc && cd dist/src/tests && node --test",
     "start": "node dist/server.js",
-    "prod": "tsc && node dist/server.js",
+    "prod": "tsc && node dist/src/server.js",
     "install-data": "mkdir -p /ae/prod/webscript/ && cp -r ./data/. /ae/prod/webscript",
     "db-init": "sqlite3 ./data/new.db < ./data/schema.sql",
     "install-sqlite-db": "mkdir -p /ae/prod/webscript/ && cp data/webscript.sqlite /ae/prod/webscript/webscript.sqlite"
