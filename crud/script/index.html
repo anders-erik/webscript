@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Script API CRUD</title>
+	<style>
+		:root {
+			--bg: #f2efe7;
+			--panel: #fffaf0;
+			--ink: #1f2328;
+			--muted: #55606f;
+			--line: #d7cbb1;
+			--accent: #0f766e;
+			--accent-2: #115e59;
+			--danger: #b91c1c;
+			--ok: #166534;
+			--shadow: 0 14px 40px rgba(17, 24, 39, 0.12);
+		}
+
+		* {
+			box-sizing: border-box;
+		}
+
+		body {
+			margin: 0;
+			min-height: 100vh;
+			color: var(--ink);
+			font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+			background:
+				radial-gradient(circle at 5% 0%, #ffe8b6 0, transparent 28%),
+				radial-gradient(circle at 95% 100%, #c7efe9 0, transparent 30%),
+				linear-gradient(180deg, #f8f5eb 0%, var(--bg) 100%);
+		}
+
+		.page {
+			max-width: 1160px;
+			margin: 0 auto;
+			padding: 28px 18px 42px;
+		}
+
+		.title {
+			margin: 0;
+			font-family: "Space Grotesk", "Segoe UI", sans-serif;
+			font-size: clamp(1.6rem, 2.8vw, 2.4rem);
+			letter-spacing: 0.02em;
+		}
+
+		.subtitle {
+			margin: 8px 0 0;
+			color: var(--muted);
+		}
+
+		.api-info {
+			margin-top: 16px;
+			padding: 12px 14px;
+			border: 1px dashed var(--line);
+			border-radius: 12px;
+			background: rgba(255, 255, 255, 0.6);
+			font-size: 0.95rem;
+			color: var(--muted);
+		}
+
+		.layout {
+			display: grid;
+			grid-template-columns: minmax(260px, 360px) 1fr;
+			gap: 18px;
+			margin-top: 20px;
+		}
+
+		.panel {
+			border: 1px solid var(--line);
+			border-radius: 16px;
+			background: var(--panel);
+			box-shadow: var(--shadow);
+			overflow: hidden;
+		}
+
+		.panel-head {
+			padding: 14px;
+			border-bottom: 1px solid var(--line);
+			background: linear-gradient(180deg, #fffcf3 0%, #f7efde 100%);
+		}
+
+		.panel-head h2 {
+			margin: 0;
+			font-family: "Space Grotesk", "Segoe UI", sans-serif;
+			font-size: 1.08rem;
+		}
+
+		.panel-body {
+			padding: 14px;
+		}
+
+		.row {
+			display: flex;
+			gap: 10px;
+			flex-wrap: wrap;
+			align-items: center;
+		}
+
+		.row + .row {
+			margin-top: 10px;
+		}
+
+		input[type="text"],
+		textarea {
+			width: 100%;
+			border: 1px solid #c8bca6;
+			border-radius: 10px;
+			padding: 10px 11px;
+			background: #fffdf9;
+			color: var(--ink);
+			font: inherit;
+		}
+
+		textarea {
+			min-height: 260px;
+			resize: vertical;
+			line-height: 1.45;
+			font-family: "IBM Plex Mono", "Consolas", monospace;
+			font-size: 0.92rem;
+		}
+
+		input:focus,
+		textarea:focus,
+		button:focus-visible {
+			outline: 2px solid #14b8a6;
+			outline-offset: 1px;
+		}
+
+		button {
+			border: 0;
+			border-radius: 10px;
+			padding: 10px 13px;
+			font: inherit;
+			font-weight: 600;
+			cursor: pointer;
+			transition: transform 120ms ease, background-color 120ms ease;
+		}
+
+		button:active {
+			transform: translateY(1px);
+		}
+
+		.btn-primary {
+			background: var(--accent);
+			color: #fff;
+		}
+
+		.btn-primary:hover {
+			background: var(--accent-2);
+		}
+
+		.btn-ghost {
+			background: #ede5d2;
+			color: #364152;
+		}
+
+		.btn-ghost:hover {
+			background: #e4dac3;
+		}
+
+		.btn-danger {
+			background: #fee2e2;
+			color: var(--danger);
+			border: 1px solid #fca5a5;
+		}
+
+		.btn-danger:hover {
+			background: #fecaca;
+		}
+
+		.scripts {
+			margin: 12px 0 0;
+			padding: 0;
+			list-style: none;
+			max-height: 58vh;
+			overflow: auto;
+		}
+
+		.script-item {
+			display: block;
+			width: 100%;
+			text-align: left;
+			margin: 0;
+			border-radius: 10px;
+			padding: 10px;
+			border: 1px solid transparent;
+			background: transparent;
+			color: var(--ink);
+		}
+
+		.script-item:hover {
+			background: #f2ead9;
+		}
+
+		.script-item.active {
+			border-color: #14b8a6;
+			background: #e9fbf8;
+		}
+
+		.script-name {
+			display: block;
+			font-weight: 600;
+		}
+
+		.script-meta {
+			display: block;
+			margin-top: 2px;
+			color: var(--muted);
+			font-size: 0.86rem;
+		}
+
+		.muted {
+			color: var(--muted);
+			font-size: 0.93rem;
+		}
+
+		.status {
+			margin-top: 10px;
+			min-height: 1.4em;
+			font-size: 0.93rem;
+			color: var(--muted);
+		}
+
+		.status.ok {
+			color: var(--ok);
+		}
+
+		.status.err {
+			color: var(--danger);
+		}
+
+		label {
+			font-weight: 600;
+			font-size: 0.94rem;
+		}
+
+		.field {
+			display: grid;
+			gap: 6px;
+		}
+
+		.tiny {
+			font-size: 0.82rem;
+			color: var(--muted);
+		}
+
+		.sudo-line {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+
+		.sudo-line input {
+			width: auto;
+			margin: 0;
+		}
+
+		@media (max-width: 920px) {
+			.layout {
+				grid-template-columns: 1fr;
+			}
+
+			.scripts {
+				max-height: 34vh;
+			}
+		}
+	</style>
+</head>
+<body>
+	<main class="page">
+        <header><h2><a href="/">Chin</a></h2></header>
+		<h1 class="title">Script CRUD Frontend</h1>
+
+		<section class="layout">
+			<aside class="panel">
+				<div class="panel-head">
+					<h2>Scripts</h2>
+				</div>
+				<div class="panel-body">
+					<div class="row">
+						<input id="searchInput" type="text" placeholder="Search by id or name" />
+					</div>
+					<div class="row">
+						<button class="btn-primary" id="createBtn" type="button">Create</button>
+						<button class="btn-ghost" id="refreshBtn" type="button">Refresh</button>
+					</div>
+					<ul class="scripts" id="scriptsList"></ul>
+					<p class="muted" id="scriptsHint"></p>
+				</div>
+			</aside>
+
+			<section class="panel">
+				<div class="panel-head">
+					<h2>Editor</h2>
+				</div>
+				<div class="panel-body">
+					<form id="editorForm">
+						<div class="row">
+							<div class="field" style="flex: 1 1 150px;">
+								<label for="idInput">ID</label>
+								<input id="idInput" type="text" readonly />
+							</div>
+							<div class="field" style="flex: 2 1 220px;">
+								<label for="nameInput">Name</label>
+								<input id="nameInput" type="text" maxlength="255" required />
+							</div>
+						</div>
+
+						<div class="row">
+							<label class="sudo-line" for="sudoInput">
+								<input id="sudoInput" type="checkbox" />
+								Sudo required
+							</label>
+						</div>
+
+						<div class="row">
+							<div class="field" style="width: 100%;">
+								<label for="contentInput">Content</label>
+								<textarea id="contentInput" required spellcheck="false"></textarea>
+								<div class="tiny">The API stores this text in the script.content field.</div>
+							</div>
+						</div>
+
+						<div class="row">
+							<button class="btn-primary" id="saveBtn" type="submit">Save</button>
+							<button class="btn-danger" id="deleteBtn" type="button">Delete</button>
+							<button class="btn-ghost" id="clearBtn" type="button">Clear Selection</button>
+						</div>
+					</form>
+					<p class="status" id="status"></p>
+				</div>
+			</section>
+		</section>
+	</main>
+
+	<script>
+		const defaultApiBase = '/scraep/scrud/script/api/';
+		const queryApiBase = new URLSearchParams(window.location.search).get('api');
+		const API_BASE = (queryApiBase || defaultApiBase).replace(/\/$/, '');
+
+		const state = {
+			items: [],
+			selectedId: null,
+			loading: false
+		};
+
+		const els = {
+			searchInput: document.getElementById('searchInput'),
+			scriptsList: document.getElementById('scriptsList'),
+			scriptsHint: document.getElementById('scriptsHint'),
+			idInput: document.getElementById('idInput'),
+			nameInput: document.getElementById('nameInput'),
+			sudoInput: document.getElementById('sudoInput'),
+			contentInput: document.getElementById('contentInput'),
+			createBtn: document.getElementById('createBtn'),
+			refreshBtn: document.getElementById('refreshBtn'),
+			deleteBtn: document.getElementById('deleteBtn'),
+			clearBtn: document.getElementById('clearBtn'),
+			editorForm: document.getElementById('editorForm'),
+			status: document.getElementById('status')
+		};
+
+		function setStatus(message, type = '') {
+			els.status.textContent = message;
+			els.status.className = `status ${type}`.trim();
+		}
+
+		async function request(path, options = {}) {
+			const response = await fetch(`${API_BASE}${path}`, {
+				headers: { 'content-type': 'application/json' },
+				...options
+			});
+
+			if (!response.ok) {
+				const text = await response.text();
+				throw new Error(`${response.status} ${response.statusText}${text ? `: ${text}` : ''}`);
+			}
+
+			if (response.status === 204) {
+				return null;
+			}
+
+			const type = response.headers.get('content-type') || '';
+			if (!type.includes('application/json')) {
+				return null;
+			}
+
+			return response.json();
+		}
+
+		function renderList() {
+			const needle = els.searchInput.value.trim().toLowerCase();
+			const filtered = state.items.filter((item) => {
+				const idHit = String(item.id).includes(needle);
+				const nameHit = String(item.name || '').toLowerCase().includes(needle);
+				return idHit || nameHit;
+			});
+
+			els.scriptsList.innerHTML = '';
+
+			for (const item of filtered) {
+				const li = document.createElement('li');
+				const button = document.createElement('button');
+				button.type = 'button';
+				button.className = `script-item${item.id === state.selectedId ? ' active' : ''}`;
+				button.innerHTML = [
+					`<span class="script-name">${escapeHtml(item.name || '(unnamed)')}</span>`,
+					`<span class="script-meta">id: ${item.id} | sudo: ${item.sudo ? 'yes' : 'no'}</span>`
+				].join('');
+				button.addEventListener('click', () => selectItem(item.id));
+				li.appendChild(button);
+				els.scriptsList.appendChild(li);
+			}
+
+			if (state.loading) {
+				els.scriptsHint.textContent = 'Loading scripts...';
+			} else if (filtered.length === 0) {
+				els.scriptsHint.textContent = needle ? 'No scripts matched your search.' : 'No scripts found.';
+			} else {
+				els.scriptsHint.textContent = `${filtered.length} script(s)`;
+			}
+		}
+
+		function fillForm(item) {
+			if (!item) {
+				els.idInput.value = '';
+				els.nameInput.value = '';
+				els.sudoInput.checked = false;
+				els.contentInput.value = '';
+				return;
+			}
+
+			els.idInput.value = item.id ?? '';
+			els.nameInput.value = item.name ?? '';
+			els.sudoInput.checked = !!item.sudo;
+			els.contentInput.value = item.content ?? '';
+		}
+
+		async function loadAll() {
+			state.loading = true;
+			renderList();
+			try {
+				const data = await request('/');
+				state.items = Array.isArray(data) ? data : [];
+				if (state.selectedId != null && !state.items.some((x) => x.id === state.selectedId)) {
+					state.selectedId = null;
+					fillForm(null);
+				}
+				renderList();
+				setStatus(`Loaded ${state.items.length} script(s).`, 'ok');
+			} catch (error) {
+				setStatus(`Load failed: ${error.message}`, 'err');
+			} finally {
+				state.loading = false;
+				renderList();
+			}
+		}
+
+		async function selectItem(id) {
+			state.selectedId = id;
+			renderList();
+			try {
+				const item = await request(`/${id}`);
+				fillForm(item);
+				setStatus(`Loaded script #${id}.`, 'ok');
+			} catch (error) {
+				setStatus(`Fetch failed: ${error.message}`, 'err');
+			}
+		}
+
+		async function createItem() {
+			try {
+				const created = await request('/', { method: 'POST' });
+				await loadAll();
+				if (created && created.id != null) {
+					await selectItem(created.id);
+				}
+				setStatus('Script created.', 'ok');
+			} catch (error) {
+				setStatus(`Create failed: ${error.message}`, 'err');
+			}
+		}
+
+		async function saveItem(event) {
+			event.preventDefault();
+
+			const id = Number(els.idInput.value);
+			if (!id) {
+				setStatus('Pick a script first, or create one.', 'err');
+				return;
+			}
+
+			const body = {
+				id,
+				name: els.nameInput.value.trim() || 'ScriptName',
+				content: els.contentInput.value,
+				sudo: els.sudoInput.checked ? 1 : 0,
+				// Compatibility fields for current backend validation.
+				title: els.nameInput.value.trim() || 'ScriptName',
+				completed: els.sudoInput.checked ? 1 : 0
+			};
+
+			try {
+				await request('/', {
+					method: 'PUT',
+					body: JSON.stringify(body)
+				});
+				await loadAll();
+				await selectItem(id);
+				setStatus(`Saved script #${id}.`, 'ok');
+			} catch (error) {
+				setStatus(`Save failed: ${error.message}`, 'err');
+			}
+		}
+
+		async function deleteItem() {
+			const id = Number(els.idInput.value);
+			if (!id) {
+				setStatus('No selected script to delete.', 'err');
+				return;
+			}
+
+			if (!window.confirm(`Delete script #${id}?`)) {
+				return;
+			}
+
+			try {
+				await request(`/${id}`, { method: 'DELETE' });
+				state.selectedId = null;
+				fillForm(null);
+				await loadAll();
+				setStatus(`Deleted script #${id}.`, 'ok');
+			} catch (error) {
+				setStatus(`Delete failed: ${error.message}`, 'err');
+			}
+		}
+
+		function escapeHtml(str) {
+			return String(str)
+				.replaceAll('&', '&amp;')
+				.replaceAll('<', '&lt;')
+				.replaceAll('>', '&gt;')
+				.replaceAll('"', '&quot;')
+				.replaceAll("'", '&#39;');
+		}
+
+		els.searchInput.addEventListener('input', renderList);
+		els.createBtn.addEventListener('click', createItem);
+		els.refreshBtn.addEventListener('click', loadAll);
+		els.deleteBtn.addEventListener('click', deleteItem);
+		els.clearBtn.addEventListener('click', () => {
+			state.selectedId = null;
+			fillForm(null);
+			renderList();
+			setStatus('Selection cleared.');
+		});
+		els.editorForm.addEventListener('submit', saveItem);
+
+		loadAll();
+	</script>
+</body>
+</html>

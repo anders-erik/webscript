@@ -1,0 +1,16 @@
+{
+  "name": "script-crud",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "anders-erik",
+  "license": "MIT",
+  "devDependencies": {
+    "express": "^5.2.1"
+  },
+  "type": "module"
+}
